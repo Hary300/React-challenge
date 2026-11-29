@@ -115,33 +115,40 @@ describe('ProductSelectionList', () => {
     expect(within(selectedList).queryByText('Mouse')).not.toBeInTheDocument();
   });
 
-  it.skip('removes a product from the selected list when deselected', async () => {
+  it('removes a product from the selected list when deselected', async () => {
     const user = userEvent.setup();
 
     render(<ProductSelectionList products={products} />);
 
-    const checkbox = screen.getByRole('checkbox', { name: /keyboard/i });
+    const keyboardCheckbox = screen.getByRole('checkbox', {
+      name: /keyboard/i,
+    });
+    const mouseCheckbox = screen.getByRole('checkbox', { name: /mouse/i });
 
-    await user.click(checkbox);
+    await user.click(keyboardCheckbox);
+    await user.click(mouseCheckbox);
 
-    expect(screen.getByTestId('selected-products')).toHaveTextContent(
-      'Keyboard'
-    );
+    const selectedList = screen.getByTestId('selected-products');
+    expect(within(selectedList).getByText('Keyboard')).toBeInTheDocument();
+    expect(within(selectedList).getByText('Mouse')).toBeInTheDocument();
 
-    await user.click(checkbox);
+    await user.click(keyboardCheckbox);
 
-    expect(screen.getByTestId('selected-products')).not.toHaveTextContent(
-      'Keyboard'
-    );
+    expect(selectedList).toBeInTheDocument();
+    expect(
+      within(selectedList).queryByText('Keyboard')
+    ).not.toBeInTheDocument();
+    expect(within(selectedList).getByText('Mouse')).toBeInTheDocument();
+    expect(screen.getByTestId('selected-count')).toHaveTextContent('1');
   });
 
-  it.skip('displays a message when no products are selected', () => {
+  it('displays a message when no products are selected', () => {
     render(<ProductSelectionList products={products} />);
 
     expect(screen.getByText('No products selected.')).toBeInTheDocument();
   });
 
-  it.skip('does not display the no-selection message when products are selected', async () => {
+  it('does not display the no-selection message when products are selected', async () => {
     const user = userEvent.setup();
 
     render(<ProductSelectionList products={products} />);
@@ -151,19 +158,19 @@ describe('ProductSelectionList', () => {
     expect(screen.queryByText('No products selected.')).not.toBeInTheDocument();
   });
 
-  it.skip('displays an empty message when there are no products', () => {
+  it('displays an empty message when there are no products', () => {
     render(<ProductSelectionList products={[]} />);
 
     expect(screen.getByText('No products available.')).toBeInTheDocument();
   });
 
-  it.skip('does not display the no-selection message when there are no products', () => {
+  it('does not display the no-selection message when there are no products', () => {
     render(<ProductSelectionList products={[]} />);
 
     expect(screen.queryByText('No products selected.')).not.toBeInTheDocument();
   });
 
-  it.skip('does not mutate the original products array', async () => {
+  it('does not mutate the original products array', async () => {
     const user = userEvent.setup();
     const originalProducts = [...products];
 

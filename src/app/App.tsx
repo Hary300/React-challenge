@@ -1,16 +1,15 @@
-import ProductStockStatus from '../components/30-product-stock-status/ProductStockStatus';
+import ProductSelectionList from '../components/31-product-selection-list/ProductSelectionList';
 
 const products = [
-  { id: '1', name: 'Keyboard', stock: 15 },
-  { id: '2', name: 'Mouse', stock: 3 },
-  { id: '3', name: 'Monitor', stock: 0 },
-  { id: '4', name: 'Headset', stock: 5 },
+  { id: '1', name: 'Keyboard', price: 150000 },
+  { id: '2', name: 'Mouse', price: 75000 },
+  { id: '3', name: 'Monitor', price: 1250000 },
 ];
 
 function App() {
   return (
     <>
-      <ProductStockStatus products={products} lowStockThreshold={5} />
+      <ProductSelectionList products={products} />
     </>
   );
 }

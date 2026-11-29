@@ -12,11 +12,18 @@ interface ProductSelectionListProps {
 
 const ProductSelectionList = ({ products }: ProductSelectionListProps) => {
   const [selectedProducts, setSelectedProducts] = useState<Product[]>([]);
+
   const handleChange = (id: string) => {
     const isAlreadyAdded = selectedProducts.some(
       (product) => product.id === id
     );
-    if (isAlreadyAdded) return;
+    if (isAlreadyAdded) {
+      setSelectedProducts((prev) =>
+        prev.filter((product) => product.id !== id)
+      );
+      return;
+    }
+
     const selectedProductByUser = products.filter(
       (product) => product.id === id
     );
@@ -48,7 +55,18 @@ const ProductSelectionList = ({ products }: ProductSelectionListProps) => {
           ))}
         </ul>
       )}
-      <p data-testId='selected-count'>{selectedProducts.length}</p>
+      <p data-testid='selected-count'>{selectedProducts.length}</p>
+
+      {products.length !== 0 &&
+        (selectedProducts.length === 0 ? (
+          <p>No products selected.</p>
+        ) : (
+          <ul data-testid='selected-products'>
+            {selectedProducts.map((product) => (
+              <li key={product.id}>{product.name}</li>
+            ))}
+          </ul>
+        ))}
     </div>
   );
 };
