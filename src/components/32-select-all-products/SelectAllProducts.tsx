@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 interface Product {
   id: string;
@@ -10,65 +10,96 @@ interface SelectAllProductsProps {
 }
 
 const SelectAllProducts = ({ products }: SelectAllProductsProps) => {
-  const [selectedProducts, setSelectedProducts] = useState<Product[]>([]);
-  const [isAllSelected, setAllSelected] = useState(false);
+  const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
+  const selectAllRef = useRef<HTMLInputElement>(null);
 
-  const handleAllSelected = () => {
-    setAllSelected((prev) => !prev);
-    if (isAllSelected) {
-      setSelectedProducts([]);
-    } else {
-      setSelectedProducts(products);
+  const visibleIds = products.map((product) => product.id);
+  const allSelected =
+    products.length > 0 && visibleIds.every((id) => selectedIds.has(id));
+
+  const someSelected =
+    visibleIds.some((id) => selectedIds.has(id)) && !allSelected;
+
+  useEffect(() => {
+    if (selectAllRef.current) {
+      selectAllRef.current.indeterminate = someSelected;
     }
+  }, [someSelected]);
+
+  const toggleProducts = (id: string) => {
+    setSelectedIds((prev) => {
+      const newSelectedIds = new Set(prev);
+
+      if (newSelectedIds.has(id)) {
+        newSelectedIds.delete(id);
+      } else {
+        newSelectedIds.add(id);
+      }
+
+      return newSelectedIds;
+    });
   };
 
-  const handleChange = (id: string) => {
-    const isAlreadyAdded = selectedProducts.some(
-      (product) => product.id === id
-    );
-
-    if (isAlreadyAdded) {
-      const remainingProducts = selectedProducts.filter(
-        (product) => product.id !== id
-      );
-      setSelectedProducts(remainingProducts);
-      return;
-    }
-
-    const userSelectedProduct = products.find((product) => product.id === id);
-    if (userSelectedProduct) {
-      setSelectedProducts((prev) => [...prev, userSelectedProduct]);
-    }
+  const toggleAllVisible = () => {
+    setSelectedIds((prev) => {
+      const newSelectedIds = new Set(prev);
+      if (allSelected) {
+        visibleIds.forEach((id) => newSelectedIds.delete(id));
+      } else {
+        visibleIds.forEach((id) => newSelectedIds.add(id));
+      }
+      return newSelectedIds;
+    });
   };
+
+  const selectedProducts = products.filter((product) =>
+    selectedIds.has(product.id)
+  );
+  const selectedCount = selectedProducts.length;
+
   return (
     <div>
-      <div>
-        <input type='checkbox' id='select-all' />
-        <label htmlFor='select-all'>Select All</label>
-      </div>
       {products.length === 0 ? (
         <p>No products available.</p>
       ) : (
-        <ul>
-          {products.map((product) => (
-            <li key={product.id}>
-              <input
-                type='checkbox'
-                id={product.id}
-                onChange={() => handleChange(product.id)}
-              />
-              <label htmlFor={product.id}>
-                <p>
-                  Name: <span>{product.name}</span>
-                </p>
-                <p>
-                  Price: <span>{product.price}</span>
-                </p>
-              </label>
-            </li>
-          ))}
-        </ul>
+        <>
+          <div>
+            <input
+              ref={selectAllRef}
+              type='checkbox'
+              id='select-all'
+              checked={allSelected}
+              onChange={toggleAllVisible}
+            />
+            <label htmlFor='select-all'>Select All</label>
+          </div>
+
+          <ul>
+            {products.map((product) => {
+              const isSelected = selectedIds.has(product.id);
+              return (
+                <li key={product.id}>
+                  <input
+                    type='checkbox'
+                    checked={isSelected}
+                    id={product.id}
+                    onChange={() => toggleProducts(product.id)}
+                  />
+                  <label htmlFor={product.id}>
+                    <span>{product.name}</span> <span>{product.price}</span>
+                  </label>
+                </li>
+              );
+            })}
+          </ul>
+        </>
       )}
+      <p data-testid='selected-count'>{selectedCount}</p>
+      <ul data-testid='selected-products'>
+        {selectedProducts.map((product) => (
+          <li key={product.id}>{product.name}</li>
+        ))}
+      </ul>
     </div>
   );
 };

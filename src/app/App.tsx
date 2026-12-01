@@ -1,4 +1,4 @@
-import ProductSelectionList from '../components/31-product-selection-list/ProductSelectionList';
+import SelectAllProducts from '../components/32-select-all-products/SelectAllProducts';
 
 const products = [
   { id: '1', name: 'Keyboard', price: 150000 },
@@ -9,7 +9,7 @@ const products = [
 function App() {
   return (
     <>
-      <ProductSelectionList products={products} />
+      <SelectAllProducts products={products} />
     </>
   );
 }

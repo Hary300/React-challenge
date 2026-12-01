@@ -18,7 +18,7 @@ describe('SelectAllProducts', () => {
     expect(screen.getByText('Monitor')).toBeInTheDocument();
   });
 
-  it.skip('renders the Select All checkbox', () => {
+  it('renders the Select All checkbox', () => {
     render(<SelectAllProducts products={products} />);
 
     expect(
@@ -26,7 +26,7 @@ describe('SelectAllProducts', () => {
     ).toBeInTheDocument();
   });
 
-  it.skip('renders a checkbox for each product', () => {
+  it('renders a checkbox for each product', () => {
     render(<SelectAllProducts products={products} />);
 
     expect(
@@ -42,7 +42,7 @@ describe('SelectAllProducts', () => {
     ).toBeInTheDocument();
   });
 
-  it.skip('starts with all checkboxes unchecked', () => {
+  it('starts with all checkboxes unchecked', () => {
     render(<SelectAllProducts products={products} />);
 
     const checkboxes = screen.getAllByRole('checkbox');
@@ -52,7 +52,7 @@ describe('SelectAllProducts', () => {
     });
   });
 
-  it.skip('selects all products when Select All is checked', async () => {
+  it('selects all products when Select All is checked', async () => {
     const user = userEvent.setup();
 
     render(<SelectAllProducts products={products} />);
@@ -66,7 +66,7 @@ describe('SelectAllProducts', () => {
     });
   });
 
-  it.skip('deselects all products when Select All is unchecked', async () => {
+  it('deselects all products when Select All is unchecked', async () => {
     const user = userEvent.setup();
 
     render(<SelectAllProducts products={products} />);
@@ -85,7 +85,7 @@ describe('SelectAllProducts', () => {
     });
   });
 
-  it.skip('allows selecting an individual product', async () => {
+  it('allows selecting an individual product', async () => {
     const user = userEvent.setup();
 
     render(<SelectAllProducts products={products} />);
@@ -95,7 +95,7 @@ describe('SelectAllProducts', () => {
     expect(screen.getByRole('checkbox', { name: /keyboard/i })).toBeChecked();
   });
 
-  it.skip('updates the selected count when a product is selected', async () => {
+  it('updates the selected count when a product is selected', async () => {
     const user = userEvent.setup();
 
     render(<SelectAllProducts products={products} />);
@@ -105,7 +105,7 @@ describe('SelectAllProducts', () => {
     expect(screen.getByTestId('selected-count')).toHaveTextContent('1');
   });
 
-  it.skip('automatically checks Select All when every product is selected individually', async () => {
+  it('automatically checks Select All when every product is selected individually', async () => {
     const user = userEvent.setup();
 
     render(<SelectAllProducts products={products} />);
@@ -121,7 +121,7 @@ describe('SelectAllProducts', () => {
     expect(screen.getByRole('checkbox', { name: /select all/i })).toBeChecked();
   });
 
-  it.skip('automatically unchecks Select All when one product is deselected', async () => {
+  it('automatically unchecks Select All when one product is deselected', async () => {
     const user = userEvent.setup();
 
     render(<SelectAllProducts products={products} />);
@@ -137,7 +137,7 @@ describe('SelectAllProducts', () => {
     expect(selectAll).not.toBeChecked();
   });
 
-  it.skip('displays the names of selected products', async () => {
+  it('displays the names of selected products', async () => {
     const user = userEvent.setup();
 
     render(<SelectAllProducts products={products} />);
@@ -153,19 +153,43 @@ describe('SelectAllProducts', () => {
     expect(selectedList).not.toHaveTextContent('Mouse');
   });
 
-  it.skip('displays zero as the selected count initially', () => {
+  it('displays zero as the selected count initially', () => {
     render(<SelectAllProducts products={products} />);
 
     expect(screen.getByTestId('selected-count')).toHaveTextContent('0');
   });
 
-  it.skip('displays an empty message when there are no products', () => {
+  it('sets Select All to indeterminate when only some products are selected', async () => {
+    const user = userEvent.setup();
+
+    render(<SelectAllProducts products={products} />);
+
+    await user.click(screen.getByRole('checkbox', { name: /keyboard/i }));
+
+    const selectAll = screen.getByRole('checkbox', {
+      name: /select all/i,
+    }) as HTMLInputElement;
+
+    expect(selectAll).not.toBeChecked();
+    expect(selectAll.indeterminate).toBe(true);
+
+    await user.click(screen.getByRole('checkbox', { name: /mouse/i }));
+    await user.click(screen.getByRole('checkbox', { name: /monitor/i }));
+
+    expect(selectAll.indeterminate).toBe(false);
+
+    await user.click(selectAll);
+
+    expect(selectAll.indeterminate).toBe(false);
+  });
+
+  it('displays an empty message when there are no products', () => {
     render(<SelectAllProducts products={[]} />);
 
     expect(screen.getByText('No products available.')).toBeInTheDocument();
   });
 
-  it.skip('does not display the Select All checkbox when there are no products', () => {
+  it('does not display the Select All checkbox when there are no products', () => {
     render(<SelectAllProducts products={[]} />);
 
     expect(
