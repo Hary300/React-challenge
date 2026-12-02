@@ -1,4 +1,4 @@
-import SelectAllProducts from '../components/32-select-all-products/SelectAllProducts';
+import SelectAllWithIndeterminate from '../components/33-select-all-indeterminate/SelectAllWithIndeterminate';
 
 const products = [
   { id: '1', name: 'Keyboard', price: 150000 },
@@ -9,7 +9,7 @@ const products = [
 function App() {
   return (
     <>
-      <SelectAllProducts products={products} />
+      <SelectAllWithIndeterminate products={products} />
     </>
   );
 }
